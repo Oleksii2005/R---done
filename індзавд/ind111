@@ -1,0 +1,39 @@
+q()
+data -> read.csv('statik1.csv')
+data <- read.csv('statik1.csv')
+data <- read.csv('statik1.csv')
+str(data)
+data
+colnames(data) <- c(
+  "indicator",
+  "territory",
+  "category",
+  "product_group",
+  "frequency",
+  "year",
+  "export_value"
+)
+colnames(data) <- c( "indicator", "territory", "category", "product_group", "frequency", "year", "export_value" )
+str(data)
+summary(data$export_value)
+library(dplyr)
+export_table <- data %>% select(year, export_value)
+export_table
+data <- data %>% arrange(year) %>% mutate( absolute_growth = export_value - lag(export_value) )
+data1 <- data %>% arrange(year) %>% mutate( absolute_growth = export_value - lag(export_value) )
+data1
+data
+data <- data %>% mutate( growth_rate = (export_value / lag(export_value) - 1) * 100 )
+data
+avg_growth_rate <- ( (last(data$export_value) / first(data$export_value)) ^ (1 / (nrow(data) - 1)) - 1 ) * 100
+avg_growth_rate
+library(ggplot2)
+ggplot(data, aes(x = year, y = export_value)) + geom_line(color = "blue", linewidth = 1) + geom_point(color = "darkblue", size = 2) + labs( title = "Динаміка експорту харчових продуктів України", x = "Рік", y = "Обсяг експорту" ) + theme_minimal()
+ggplot(data, aes(x = factor(year), y = export_value)) + geom_col(fill = "steelblue") + labs( title = "Обсяг експорту харчових продуктів за роками", x = "Рік", y = "Обсяг експорту" ) + theme_minimal()
+ggplot(data, aes(x = year, y = growth_rate)) + geom_line(color = "darkgreen") + geom_point(color = "darkgreen") + geom_hline(yintercept = 0, linetype = "dashed") + labs( title = "Темпи зростання експорту харчових продуктів", x = "Рік", y = "Темп зростання, %" ) + theme_minimal()
+trend_model <- lm(export_value ~ year, data = data)
+summary(trend_model)
+ggplot(data, aes(x = year, y = export_value)) + geom_point() + geom_smooth(method = "lm", se = FALSE, color = "red") + labs( title = "Тренд експорту харчових продуктів", x = "Рік", y = "Обсяг експорту" ) + theme_minimal()
+future_years <- data.frame(year = c(2025, 2026))
+predict(trend_model, future_years)
+save.image("C:\\Users\\ACER\\Desktop\\R\\ind1")

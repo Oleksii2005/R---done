@@ -1,0 +1,220 @@
+
+R version 4.5.2 (2025-10-31 ucrt) -- "[Not] Part in a Rumble"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: x86_64-w64-mingw32/x64
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> q()
+> data -> read.csv('statik1.csv')
+Error in read.csv("statik1.csv") <- data : 
+  target of assignment expands to non-language object
+> data <- read.csv('statik1.csv')
+Error in file(file, "rt") : cannot open the connection
+In addition: Warning message:
+In file(file, "rt") :
+  cannot open file 'statik1.csv': No such file or directory
+> data <- read.csv('statik1.csv')
+> str(data)
+'data.frame':   10 obs. of  7 variables:
+ $ Показник              : chr  "Експорт товарів" "Експорт товарів" "Експорт товарів" "Експорт товарів" ...
+ $ Територіальний.розріз : chr  "Україна" "Україна" "Україна" "Україна" ...
+ $ Категорія.розрізу     : chr  "Товари за ШЕК" "Товари за ШЕК" "Товари за ШЕК" "Товари за ШЕК" ...
+ $ Розріз                : chr  "Харчові продукти і напої" "Харчові продукти і напої" "Харчові продукти і напої" "Харчові продукти і напої" ...
+ $ Періодичність         : chr  "Річна" "Річна" "Річна" "Річна" ...
+ $ Період                : int  2015 2016 2017 2018 2019 2020 2021 2022 2023 2024
+ $ Значення.cпостереження: num  2157 2380 3002 3118 3098 ...
+> data
+          Показник Територіальний.розріз Категорія.розрізу
+1  Експорт товарів               Україна     Товари за ШЕК
+2  Експорт товарів               Україна     Товари за ШЕК
+3  Експорт товарів               Україна     Товари за ШЕК
+4  Експорт товарів               Україна     Товари за ШЕК
+5  Експорт товарів               Україна     Товари за ШЕК
+6  Експорт товарів               Україна     Товари за ШЕК
+7  Експорт товарів               Україна     Товари за ШЕК
+8  Експорт товарів               Україна     Товари за ШЕК
+9  Експорт товарів               Україна     Товари за ШЕК
+10 Експорт товарів               Україна     Товари за ШЕК
+                     Розріз Періодичність Період Значення.cпостереження
+1  Харчові продукти і напої         Річна   2015                 2157.4
+2  Харчові продукти і напої         Річна   2016                 2379.9
+3  Харчові продукти і напої         Річна   2017                 3001.9
+4  Харчові продукти і напої         Річна   2018                 3118.2
+5  Харчові продукти і напої         Річна   2019                 3097.9
+6  Харчові продукти і напої         Річна   2020                 3012.8
+7  Харчові продукти і напої         Річна   2021                 3573.6
+8  Харчові продукти і напої         Річна   2022                 4348.8
+9  Харчові продукти і напої         Річна   2023                 3624.4
+10 Харчові продукти і напої         Річна   2024                 4057.9
+> colnames(data) <- c(
++   "indicator",
++   "territory",
++   "category",
++   "product_group",
++   "frequency",
++   "year",
++   "export_value"
++ )
+> colnames(data) <- c( "indicator", "territory", "category", "product_group", "frequency", "year", "export_value" )
+> str(data)
+'data.frame':   10 obs. of  7 variables:
+ $ indicator    : chr  "Експорт товарів" "Експорт товарів" "Експорт товарів" "Експорт товарів" ...
+ $ territory    : chr  "Україна" "Україна" "Україна" "Україна" ...
+ $ category     : chr  "Товари за ШЕК" "Товари за ШЕК" "Товари за ШЕК" "Товари за ШЕК" ...
+ $ product_group: chr  "Харчові продукти і напої" "Харчові продукти і напої" "Харчові продукти і напої" "Харчові продукти і напої" ...
+ $ frequency    : chr  "Річна" "Річна" "Річна" "Річна" ...
+ $ year         : int  2015 2016 2017 2018 2019 2020 2021 2022 2023 2024
+ $ export_value : num  2157 2380 3002 3118 3098 ...
+> summary(data$export_value)
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   2157    3005    3108    3237    3612    4349 
+> library(dplyr)
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+> export_table <- data %>% select(year, export_value)
+> export_table
+   year export_value
+1  2015       2157.4
+2  2016       2379.9
+3  2017       3001.9
+4  2018       3118.2
+5  2019       3097.9
+6  2020       3012.8
+7  2021       3573.6
+8  2022       4348.8
+9  2023       3624.4
+10 2024       4057.9
+> data <- data %>% arrange(year) %>% mutate( absolute_growth = export_value - lag(export_value) )
+
+> data1 <- data %>% arrange(year) %>% mutate( absolute_growth = export_value - lag(export_value) )
+> data1
+         indicator territory      category            product_group frequency
+1  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+2  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+3  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+4  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+5  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+6  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+7  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+8  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+9  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+10 Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+   year export_value absolute_growth
+1  2015       2157.4              NA
+2  2016       2379.9           222.5
+3  2017       3001.9           622.0
+4  2018       3118.2           116.3
+5  2019       3097.9           -20.3
+6  2020       3012.8           -85.1
+7  2021       3573.6           560.8
+8  2022       4348.8           775.2
+9  2023       3624.4          -724.4
+10 2024       4057.9           433.5
+> data
+         indicator territory      category            product_group frequency
+1  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+2  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+3  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+4  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+5  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+6  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+7  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+8  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+9  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+10 Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+   year export_value
+1  2015       2157.4
+2  2016       2379.9
+3  2017       3001.9
+4  2018       3118.2
+5  2019       3097.9
+6  2020       3012.8
+7  2021       3573.6
+8  2022       4348.8
+9  2023       3624.4
+10 2024       4057.9
+> data <- data %>% mutate( growth_rate = (export_value / lag(export_value) - 1) * 100 )
+> data
+         indicator territory      category            product_group frequency
+1  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+2  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+3  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+4  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+5  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+6  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+7  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+8  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+9  Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+10 Експорт товарів   Україна Товари за ШЕК Харчові продукти і напої     Річна
+   year export_value growth_rate
+1  2015       2157.4          NA
+2  2016       2379.9  10.3133401
+3  2017       3001.9  26.1355519
+4  2018       3118.2   3.8742130
+5  2019       3097.9  -0.6510166
+6  2020       3012.8  -2.7470222
+7  2021       3573.6  18.6139140
+8  2022       4348.8  21.6924110
+9  2023       3624.4 -16.6574687
+10 2024       4057.9  11.9606004
+> avg_growth_rate <- ( (last(data$export_value) / first(data$export_value)) ^ (1 / (nrow(data) - 1)) - 1 ) * 100
+> avg_growth_rate
+[1] 7.271815
+> library(ggplot2)
+> ggplot(data, aes(x = year, y = export_value)) + geom_line(color = "blue", linewidth = 1) + geom_point(color = "darkblue", size = 2) + labs( title = "Динаміка експорту харчових продуктів України", x = "Рік", y = "Обсяг експорту" ) + theme_minimal()
+> ggplot(data, aes(x = factor(year), y = export_value)) + geom_col(fill = "steelblue") + labs( title = "Обсяг експорту харчових продуктів за роками", x = "Рік", y = "Обсяг експорту" ) + theme_minimal()
+> ggplot(data, aes(x = year, y = growth_rate)) + geom_line(color = "darkgreen") + geom_point(color = "darkgreen") + geom_hline(yintercept = 0, linetype = "dashed") + labs( title = "Темпи зростання експорту харчових продуктів", x = "Рік", y = "Темп зростання, %" ) + theme_minimal()
+Warning messages:
+1: Removed 1 row containing missing values or values outside the scale range
+(`geom_line()`). 
+2: Removed 1 row containing missing values or values outside the scale range
+(`geom_point()`). 
+> trend_model <- lm(export_value ~ year, data = data)
+> summary(trend_model)
+
+Call:
+lm(formula = export_value ~ year, data = data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-330.52 -152.83  -69.46  148.55  598.92 
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept) -410841.00   67808.85  -6.059 0.000303 ***
+year            205.04      33.58   6.107 0.000287 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 305 on 8 degrees of freedom
+Multiple R-squared:  0.8234,    Adjusted R-squared:  0.8013 
+F-statistic: 37.29 on 1 and 8 DF,  p-value: 0.0002874
+
+> ggplot(data, aes(x = year, y = export_value)) + geom_point() + geom_smooth(method = "lm", se = FALSE, color = "red") + labs( title = "Тренд експорту харчових продуктів", x = "Рік", y = "Обсяг експорту" ) + theme_minimal()
+`geom_smooth()` using formula = 'y ~ x'
+> future_years <- data.frame(year = c(2025, 2026))
+> predict(trend_model, future_years)
+      1       2 
+4365.00 4570.04 
+> save.image("C:\\Users\\ACER\\Desktop\\R\\ind1")
+> 

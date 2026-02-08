@@ -1,0 +1,115 @@
+
+R version 4.5.2 (2025-10-31 ucrt) -- "[Not] Part in a Rumble"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: x86_64-w64-mingw32/x64
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> library(lubridate)
+
+Attaching package: ‘lubridate’
+
+The following objects are masked from ‘package:base’:
+
+    date, intersect, setdiff, union
+
+> library(dplyr)
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+> library(ggplot2)
+> crime <- read.csv("crimes.csv", header = TRUE)
+> str(crime)
+'data.frame':   878049 obs. of  9 variables:
+ $ Dates     : chr  "2015-05-13 23:53:00" "2015-05-13 23:53:00" "2015-05-13 23:33:00" "2015-05-13 23:30:00" ...
+ $ Category  : chr  "WARRANTS" "OTHER OFFENSES" "OTHER OFFENSES" "LARCENY/THEFT" ...
+ $ Descript  : chr  "WARRANT ARREST" "TRAFFIC VIOLATION ARREST" "TRAFFIC VIOLATION ARREST" "GRAND THEFT FROM LOCKED AUTO" ...
+ $ DayOfWeek : chr  "Wednesday" "Wednesday" "Wednesday" "Wednesday" ...
+ $ PdDistrict: chr  "NORTHERN" "NORTHERN" "NORTHERN" "NORTHERN" ...
+ $ Resolution: chr  "ARREST, BOOKED" "ARREST, BOOKED" "ARREST, BOOKED" "NONE" ...
+ $ Address   : chr  "OAK ST / LAGUNA ST" "OAK ST / LAGUNA ST" "VANNESS AV / GREENWICH ST" "1500 Block of LOMBARD ST" ...
+ $ X         : num  -122 -122 -122 -122 -122 ...
+ $ Y         : num  37.8 37.8 37.8 37.8 37.8 ...
+> crime$POSIX <- ymd_hms(as.character(crime$Dates))
+> crime$Dates <- as.Date(ymd_hms(as.character(crime$Dates)))
+> moon <- read.csv("moon.csv", header = TRUE)
+> moon$date <- as.Date(moon$date, "%m/%d/%Y")
+> full_data <- inner_join(crime, moon, by=c("Dates"="date"))
+> date_phase <- full_data %>% group_by(Dates, phase) %>% count() %>% arrange(desc(n))
+> glimpse(date_phase)
+Rows: 303
+Columns: 3
+Groups: Dates, phase [303]
+$ Dates <date> 2013-10-04, 2003-04-01, 2003-05-01, 2006-10-06, 2013-05-17, 200…
+$ phase <chr> "New Moon", "New Moon", "New Moon", "Full Moon", "First Quarter"…
+$ n     <int> 555, 524, 499, 491, 486, 485, 484, 475, 472, 470, 470, 470, 470,…
+> library(ggplot2)
+> ggplot(date_phase, aes(Dates, n)) + geom_line(alpha = 0.5) + labs(title = "Злочини в Сан-Франциско (2003-2015)", x = "Дата", y = "Кількість злочинів") + geom_point(data = date_phase[date_phase$phase == "Full Moon", ], color = "red") + geom_smooth()
+`geom_smooth()` using method = 'loess' and formula = 'y ~ x'
+> x <- mean(date_phase$n[date_phase$phase == "Full Moon"])
+> x
+[1] 395.7273
+> mu <- mean(date_phase$n[date_phase$phase != "Full Moon"])
+> mu
+[1] 391.7522
+> Тобто, ми досліджуємо, чи у дні, коли спостерігається повний Місяця середня кількість злочинів статистично відрізняється від значення 391.75. Вибірка - кількість злочинів у дні повного Місяця.
+
+> n <- length(date_phase$n[date_phase$phase == "Full Moon"])
+> n
+[1] 77
+> s <- sd(date_phase$n[date_phase$phase == "Full Moon"])
+> s
+[1] 41.63615
+> p_value <- 2*pt(0.839, df=76, lower.tail = FALSE)
+> p_value
+[1] 0.4041006
+> x_vector <- date_phase$n[date_phase$phase == "Full Moon"]
+> t.test(x_vector, mu = 391.75, alternative = "two.sided", con f.level = 0.95)
+Error: unexpected symbol in "t.test(x_vector, mu = 391.75, alternative = "two.sided", con f.level"
+> t.test(x_vector, mu = 391.75, alternative = "two.sided", conf.level = 0.95)
+
+        One Sample t-test
+
+data:  x_vector
+t = 0.83822, df = 76, p-value = 0.4045
+alternative hypothesis: true mean is not equal to 391.75
+95 percent confidence interval:
+ 386.2770 405.1775
+sample estimates:
+mean of x 
+ 395.7273 
+
+> day_of_week_crimes <- full_data %>% group_by(DayOfWeek) %>% count()
+> glimpse(day_of_week_crimes)
+Rows: 7
+Columns: 2
+Groups: DayOfWeek [7]
+$ DayOfWeek <chr> "Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesd…
+$ n         <int> 19326, 14840, 18261, 15063, 16843, 18668, 16006
+> ggplot(data=day_of_week_crimes, aes(x=DayOfWeek, y=n)) + geom_bar(stat="identity", fill="lightblue")
+> day_of_week_crimes$DayOfWeek <- factor(day_of_week_crimes$DayOfWeek , levels = c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"))
+> ggplot(data=day_of_week_crimes, aes(x=DayOfWeek, y=n)) + geom_bar(stat="identity", fill="lightblue")
+> crimes_by_day <- full_data %>% group_by(Dates, DayOfWeek) %>% count()
+> sample_vector <- crimes_by_day$n[crimes_by_day$DayOfWeek == "Friday"]
+> x <-mean(crimes_by_day$n[crimes_by_day$DayOfWeek=="Friday"])
+> s <-sd(crimes_by_day$n[crimes_by_day$DayOfWeek == "Friday"])
+> save.image("C:\\Users\\ACER\\Desktop\\R\\lab4")
+

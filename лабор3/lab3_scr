@@ -1,0 +1,40 @@
+local({pkg <- select.list(sort(.packages(all.available = TRUE)),graphics=TRUE)
+if(nchar(pkg)) library(pkg, character.only=TRUE)})
+setRepositories()
+data(package = "datasets")
+data(anscombe)
+anscombe
+str(anscombe)
+summary(anscombe)
+ lm1 <- lm(data = anscombe, y1 ~
+x1)
+lm1 <- lm(data = anscombe, y1 ~ x1)
+lm1
+lm1$fitted.values
+anscombe$y1 - lm1$fitted.values
+lm1$residuals
+library(ggplot2)
+anscombe$residuals_lm1 <- lm1$residuals ggplot(anscombe, aes(x = residuals_lm1)) + geom_dotplot(fill ="orange")
+anscombe$residuals_lm1 <- lm1$residualsggplot(anscombe, aes(x = residuals_lm1)) + geom_dotplot(fill ="orange")
+anscombe$residuals_lm1 <- lm1$residuals ggplot(anscombe, aes(x = residuals_lm1)) + geom_dotplot(fill ="orange")
+anscombe$residuals_lm1 <- lm1$residuals
+ggplot(anscombe, aes(x = residuals_lm1)) + geom_dotplot(fill ="orange")
+anscombe$residuals_lm3 <- lm3$residuals
+qqnorm(lm1$residuals, col="orange", pch=20)
+qqline(lm1$residuals, col = "blue")
+anscombe$fitted_lm1 <- lm1$fitted.values
+ggplot(data=anscombe, aes(x=fitted_lm1, y=residuals_lm1)) + geom_po
+ggplot(data=anscombe, aes(x=fitted_lm1, y=residuals_lm1)) + geom_point(col="orange")
+data(diamods)
+data("diamonds")
+str(diamonds)
+ggplot(data=diamonds, aes(x=carat, y=price)) + geom_point(col="lightblue")
+corr(diamonds$carat, diamonds$price)
+cor(diamonds$carat, diamonds$price)
+ggplot(data=diamonds, aes(x=carat, y=price, col=cut)) + geom_point()
+ggplot(data=diamonds, aes(x=carat, y=price)) + geom_point(col="lightblue") + facet_wrap(~cut)
+ggplot(data=diamonds, aes(x=carat, y=price)) + geom_point(col="lightblue") + geom_smooth(method="lm", se=FALSE) + facet_wrap(~cut)
+lin.diamond.ideal <- lm(price ~ carat, data = diamonds[diamonds$cut == "Ideal", ])
+summary(lin.diamond.ideal)
+predict(lin.diamond.ideal, newdata = data.frame(carat = 1))
+save.image("C:\\Users\\ACER\\Desktop\\R\\lab3")

@@ -1,0 +1,29 @@
+install.packages("dplyr")
+install.packages("ggplot2")
+library(dplyr)
+library(ggplot2)
+flats <- read.csv("flats.csv", stringsAsFactors=FALSE, encoding="UTF-8")
+class(flats)
+str(flats)
+?read.csv
+flats <- read.csv("flats.csv", stringsAsFactors=FALSE, dec= ",")
+str(flats)
+summary(flats)
+glimpse(flats)
+count(flats, Місто)
+flats %>% filter(Місто != "Києво-Святошинський") %>% filter(Кімнат == 3) %>% count(Місто) %>% arrange(desc(n))
+flats %>% filter(Кімнат == 2) %>% filter(Місто != "Києво-Святошинський") %>% count(Місто) %>% arrange(desc(n))
+flats %>% filter(Кімнат == 2) %>% filter(Місто != "Києво-Святошинський") %>% summarise(mean(Загальна_площа))
+flats %>% filter(Кімнат == 2) %>% filter(Місто != "Києво-Святошинський") %>% summarise(mean(Загальна_площа), sd(Загальна_площа))
+flats %>% filter(Кімнат == 1) %>% filter(Місто != "Києво-Святошинський") %>% group_by(Місто) %>% summarise(mean=median(Загальна_площа), sd=sd(Загальна_площа))
+ggplot(flats, aes(x=Кімнат)) + geom_bar(fill="lightblue", col="grey") + ylab('Кількість')
+p <- ggplot(flats, aes(x=Загальна_площа)) + geom_bar(fill="lightblue", col="grey") + ylab('Кількість')
+з
+p
+ggplot(flats, aes(x=Загальна_площа)) + geom_histogram(breaks=seq(0, 250, by = 50), fill="lightblue", col="grey") + ylab('Кількість')
+library(ggplot2)
+ggplot(flats, aes(x=Загальна_площа, y=Ціна)) +
+ geom_p
+ggplot(flats, aes(x=Загальна_площа)) + geom_histogram(breaks=seq(0, 250, by = 50), fill="lightblue", col="grey") + ylab('Кількість')
+library(ggplot2) ggplot(flats, aes(x=Загальна_площа, y=Ціна)) + geom_point()
+ggplot(flats, aes(x=Загальна_площа, y=Ціна)) + geom_point()
